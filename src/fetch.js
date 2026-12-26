@@ -1,0 +1,5 @@
+// Files over the internet sometimes arrive late, broken or not at all: ask again before giving up.
+const nap = ms => new Promise(r => setTimeout(r, ms));
+export async function grab(u, use = b => b) { if (u.startsWith('data:')) return use(await (await fetch(u)).arrayBuffer()); let why; for (let k = 0; k < 5; k++) { if (k) await nap(300 * 2 ** k * (.7 + Math.random() * .6)); try { const r = await fetch(u, { cache: k ? 'reload' : 'default', signal: AbortSignal.timeout(20000 + k * 10000) }); if (!r.ok) throw new Error(r.status + ' ' + u); return await use(await r.arrayBuffer()); } catch (e) { why = e; } } throw why; }
+// the same, as an address a picture or model loader can read; call off() when it has been read
+export async function near(u) { if (u.startsWith('data:')) return { src: u, off() {} }; const src = await grab(u, b => URL.createObjectURL(new Blob([b], { type: u.endsWith('.webp') ? 'image/webp' : 'application/octet-stream' }))); return { src, off: () => URL.revokeObjectURL(src) }; }
