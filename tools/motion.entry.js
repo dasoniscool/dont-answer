@@ -1,0 +1,1 @@
+export * as T from 'three'; export { Rig, REST } from '../src/monster/rig.js'; export { default as SK } from '../src/monster/skeleton.json'; export { Motion, GAIT } from '../src/monster/motion.js'; export { demo } from '../src/world/demo.js'; export { ACTS, start } from '../src/monster/acts.js';

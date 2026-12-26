@@ -1,0 +1,1 @@
+import { Nav } from './play/nav.js'; const N = new Nav(); self.onmessage = e => { const { id, f, a } = e.data; let r = null; try { r = N[f](...a); } catch (x) { self.postMessage({ id, err: x.stack }); return; } if (id) self.postMessage({ id, r }); };

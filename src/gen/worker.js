@@ -1,0 +1,1 @@
+import { make } from './make.js'; self.onmessage = e => { const { id, a, opt } = e.data; try { const [res, tr] = make(...a, opt); self.postMessage({ id, res }, tr); } catch (err) { self.postMessage({ id, err: err.stack }); } };

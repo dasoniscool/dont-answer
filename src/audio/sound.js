@@ -1,0 +1,11 @@
+// Ties the ears to the world.
+import { Acoustics } from './acoustics.js'; import { Ears, bank } from './ears.js'; import { Him } from './him.js'; import { Me } from './me.js'; import { House } from './house.js';
+export class Sound {
+  constructor({ P, F, H, pl, torch, cam }) { Object.assign(this, { P, F, H, pl, torch, cam }); this.A = new Acoustics(P, F.doors); this.vol = 1; H.m.onContact = (l, h) => this.him?.contact(l, h); H.m.say = (w, o) => this.him?.say(w, o); }
+  async load() { this.B = await bank(); }
+  start(ctx = new AudioContext({ latencyHint: 'balanced', sampleRate: 48000 })) { this.ctx = ctx; this.cam.updateMatrixWorld(); const e = this.cam.matrixWorld.elements; this.A.listen({ x: e[12], y: e[13], z: e[14] }, true); const E = this.E = new Ears(ctx, this.B, this.A); E.here = this.A.room(e[12], e[14]); this.him = new Him(E, this.H.m, this.P); this.me = new Me(E, this.pl, this.P, this.him); this.house = new House(E, this.A, this.P, this.F, this.him); this.name = this.H.act; this.lit = this.torch.on; this.sag = 0; return E; }
+  live(on) { if (!this.E) return; const t = this.E.t, g = this.E.out.gain; clearTimeout(this.z); if (on) { this.ctx.resume?.(); g.cancelScheduledValues(t); g.setTargetAtTime(this.vol, t, .25); } else { g.cancelScheduledValues(t); g.setTargetAtTime(0, t, .06); this.z = setTimeout(() => this.ctx.suspend(), 400); } }
+  volume(d) { this.vol = Math.max(0, Math.min(1.5, Math.round((this.vol + d) * 10) / 10)); this.E?.out.gain.setTargetAtTime(this.vol, this.E.t, .05); return this.vol; }
+  step(f) { this.me?.step(f); }
+  update(dt) { const E = this.E; if (!E || E.t === this.was) return; this.was = E.t; if (this.H.act !== this.name) { this.name = this.H.act; this.A.listen({ x: this.pl.p.x, y: this.pl.y + 1.6, z: this.pl.p.z }, true); this.him.reset(); this.house.hush = 0; this.house.next = E.t + 14; for (const d of this.house.doors) d.a = d.D.a; } E.update(dt, this.cam); this.him.update(dt); this.me.update(dt); this.house.update(dt); const T = this.torch; if (T.on !== this.lit) { this.lit = T.on; this.me.own('torch.click', 4, { pan: .3 }); } const sag = T.on && T.drop > 0 && !T.still; if (sag && !this.sag && E.t > (this.sagAt || 0) && (this.sagAt = E.t + 1.5)) this.me.own('torch.sag', 6, { pan: .3 }); this.sag = sag; }
+}

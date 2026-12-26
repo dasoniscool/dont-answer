@@ -1,0 +1,8 @@
+// Measures the skin in every test pose: how far is each edge stretched or crushed compared with rest?
+import * as T from 'three'; import { SK } from './monster/names.js';
+export function check(M, pose, names) {
+  const out = {}; for (const mn of ['body', 'tubes']) { const m = M.meshes[mn], g = m.geometry, ix = g.index.array, n = g.attributes.position.count, P = new Float32Array(n * 3), v = new T.Vector3(), run = () => { M.root.updateMatrixWorld(true); m.skeleton.update(); for (let i = 0; i < n; i++) { v.fromBufferAttribute(g.attributes.position, i); m.applyBoneTransform(i, v); P.set([v.x, v.y, v.z], i * 3); } return P.slice(); }, E = []; for (let i = 0; i < ix.length; i += 3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) if (ix[i + a] < ix[i + b]) E.push([ix[i + a], ix[i + b]]);
+    const len = (p, a, b) => Math.hypot(p[a * 3] - p[b * 3], p[a * 3 + 1] - p[b * 3 + 1], p[a * 3 + 2] - p[b * 3 + 2]); pose(M.rig, 'rest'); const r = run(), L = E.map(([a, b]) => len(r, a, b));
+    for (const nme of names) { pose(M.rig, nme); const p = run(), bad = {}; let over = 0, bent = 0, nan = 0; const S = E.map(([a, b], i) => { const l = len(p, a, b), s = l / L[i]; if (!(l >= 0)) nan++; if (L[i] > .004 && (s > 2 || s < .35)) { over++; const j = SK[g.attributes.skinIndex.getX(a)]; bad[j] = (bad[j] || 0) + 1; } return s; }).sort((a, b) => a - b); (out[nme] ||= {})[mn] = { nan, p01: +S[S.length * .001 | 0].toFixed(2), p99: +S[S.length * .999 | 0].toFixed(2), badPct: +(over / E.length * 100).toFixed(2), where: Object.entries(bad).sort((a, b) => b[1] - a[1]).slice(0, 6).map(x => x.join(':')).join(' ') }; } }
+  return out;
+}
