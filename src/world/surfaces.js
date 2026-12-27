@@ -1,6 +1,8 @@
 // How everything looks: photographed surfaces, then age on top (torn paper, water, mould, dirt), and soft light that respects walls.
 import * as T from 'three';
-export const NL = 6, G = { tField: { value: null }, uF: { value: new T.Vector4() }, tNoise: { value: null }, tMould: { value: null }, uTime: { value: 0 }, uLP: { value: Array.from({ length: NL }, () => new T.Vector4()) }, uLC: { value: Array.from({ length: NL }, () => new T.Vector4()) }, uLN: { value: Array.from({ length: NL }, () => new T.Vector4()) }, uAmb: { value: new T.Color(.0024, .0026, .0032) } };
+export const NL = 6, G = { tField: { value: null }, uF: { value: new T.Vector4() }, tNoise: { value: null }, tMould: { value: null }, uTime: { value: 0 }, uLP: { value: Array.from({ length: NL }, () => new T.Vector4()) }, uLC: { value: Array.from({ length: NL }, () => new T.Vector4()) }, uLN: { value: Array.from({ length: NL }, () => new T.Vector4()) }, uAmb: { value: new T.Color(.0024, .0026, .0032) }, uBack: { value: 0 } };
+// when your own light stands beside your eyes, it leaves your own hands alone
+const SPOTS = T.ShaderChunk.lights_fragment_begin.replace('getSpotLightInfo( spotLight, geometryPosition, directLight );', 'getSpotLightInfo( spotLight, geometryPosition, directLight );\n#if defined(SELF)||defined(MINE)\n if(dot(spotLight.position,spotLight.position)<.6) directLight.color*=1.-uBack;\n#endif\n').replace('directLight.color * spotColor.rgb : directLight.color;', 'directLight.color * spotColor.rgb : vec3(0.);'); // past the edge of the lens there is no light, not all of it
 import { near } from '../fetch.js';
 export const url = p => globalThis.__ASSETS?.[p] || 'public/' + p; const cache = {}; let aniso = 8; export const pending = [];
 // what people wrote on the walls, before
@@ -27,7 +29,7 @@ export function noiseTexture() { // four tiling cloud patterns, spread evenly fr
     let lo = 1e9, hi = -1e9; for (const q of v) { lo = Math.min(lo, q); hi = Math.max(hi, q); } const H = new Uint32Array(4096), k = 4095 / (hi - lo); for (const q of v) H[(q - lo) * k | 0]++; let s = 0; for (let i = 0; i < 4096; i++) { s += H[i]; H[i] = s; } for (let i = 0; i < v.length; i++) d[i * 4 + ch] = H[(v[i] - lo) * k | 0] / v.length * 255; });
   const t = new T.DataTexture(d, N, N); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; }
 const PARS = `
-varying vec3 vW; varying vec3 vWN; uniform sampler2D tField,tNoise,tMould; uniform vec4 uF; uniform float uTime; uniform vec4 uLP[${NL}],uLC[${NL}],uLN[${NL}]; uniform vec3 uAmb;
+varying vec3 vW; varying vec3 vWN; uniform sampler2D tField,tNoise,tMould; uniform vec4 uF; uniform float uTime; uniform vec4 uLP[${NL}],uLC[${NL}],uLN[${NL}]; uniform vec3 uAmb; uniform float uBack;
 #ifdef SELF
 uniform vec3 uSelf;
 #endif
@@ -42,21 +44,28 @@ const LIGHTS = `{ vec3 gN=normalize(vWN); for(int i=0;i<${NL};i++){ vec3 Lc=uLC[
  { vec3 e_=normalize(cameraPosition-vW); reflectedLight.indirectDiffuse+=uSelf*diffuseColor.rgb*(.30+.70*max(0.,gN.y*.6+.4)*(.35+.65*max(0.,dot(gN,e_)))); }
 #endif
  reflectedLight.directDiffuse*=mix(1.,ao,.55);
+ #if defined(GLOW)&&defined(K_SOLID)
+ // small things worth finding answer the light that falls on them, a little warmer than they should. Never in the dark
+ if(GLOW>.01){ vec3 e_=normalize(cameraPosition-vW); float got=dot(reflectedLight.directDiffuse/max(diffuseColor.rgb,vec3(.05)),vec3(.333)),fr=1.-max(dot(e_,normalize(vWN)),0.),sw=smoothstep(.93,1.,sin(dot(vW,vec3(5.,9.,4.))-uTime*1.7)); float dim=got/(got+.30)*smoothstep(.004,.05,got); reflectedLight.directDiffuse+=vec3(1.,.78,.42)*GLOW*(dim*(.10+.22*fr*fr)+min(got,5.)*(.05+.40*fr*fr+.55*sw))*(.8+.2*sin(uTime*2.3)); }
+ #endif
  { vec3 sp_=reflectedLight.directSpecular; float m_=max(sp_.r,max(sp_.g,sp_.b)); reflectedLight.directSpecular=sp_*(.16*(1.-exp(-m_*1.2))/max(m_,1e-5)); } }`;
 // one broken pixel becomes a black square once the glow has spread it, so none may leave here
 export const SOUND_PIXEL = `gl_FragColor.rgb=min(max(gl_FragColor.rgb,vec3(0.)),vec3(48.));`; // (the larger of nothing and zero is zero; isnan() is thrown away by some compilers)
 // give any ordinary material the room's soft light
 export function lit(m, surf) { m.onBeforeCompile = s => { Object.assign(s.uniforms, G, m.userData.u || {});
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vW; varying vec3 vWN; ${surf ? 'attribute vec3 aT; attribute vec4 aI; varying vec3 vT; varying vec4 vI; varying vec2 vU;\n#ifdef VTINT\nattribute vec4 aC; varying vec3 vTn;\n#endif\n' : ''}`).replace('#include <project_vertex>', `#include <project_vertex>\n vec4 wp4=vec4(transformed,1.);\n #ifdef USE_INSTANCING\n wp4=instanceMatrix*wp4;\n #endif\n vW=(modelMatrix*wp4).xyz; vWN=normalize(mat3(modelMatrix)*objectNormal); ${surf ? 'vT=normalMatrix*aT; vI=aI; vU=uv;\n#ifdef VTINT\n vTn=aC.rgb*aC.rgb*16.;\n#endif\n' : ''}`);
-    let f = s.fragmentShader.replace('#include <common>', '#include <common>\n' + PARS + (surf ? SURFPARS : '')).replace('#include <lights_fragment_end>', (surf ? '' : 'float ao=1.;') + '\n#include <lights_fragment_end>\n' + LIGHTS).replace('#include <opaque_fragment>', '#include <opaque_fragment>\n' + SOUND_PIXEL);
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vW; varying vec3 vWN; ${surf ? 'attribute vec3 aT; attribute vec4 aI; varying vec3 vT; varying vec4 vI; varying vec2 vU;\n#ifdef VTINT\nattribute vec4 aC; varying vec3 vTn; varying float vGl;\n#endif\n' : ''}`).replace('#include <project_vertex>', `#include <project_vertex>\n vec4 wp4=vec4(transformed,1.);\n #ifdef USE_INSTANCING\n wp4=instanceMatrix*wp4;\n #endif\n vW=(modelMatrix*wp4).xyz; vWN=normalize(mat3(modelMatrix)*objectNormal); ${surf ? 'vT=normalMatrix*aT; vI=aI; vU=uv;\n#ifdef VTINT\n vTn=aC.rgb*aC.rgb*16.; vGl=1.-aC.a;\n#endif\n' : ''}`);
+    let f = s.fragmentShader.replace('#include <common>', '#include <common>\n' + PARS + (surf ? SURFPARS : '')).replace('#include <lights_fragment_begin>', SPOTS).replace('#include <lights_fragment_end>', (surf ? '' : 'float ao=1.;') + '\n#include <lights_fragment_end>\n' + LIGHTS).replace('#include <opaque_fragment>', '#include <opaque_fragment>\n' + SOUND_PIXEL);
     if (surf) f = f.replace('#include <map_fragment>', LAYERS).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(ro,.16,1.);').replace('#include <normal_fragment_maps>', `{ vec3 t_=vT-normal*dot(vT,normal); if(dot(t_,t_)<1e-6) t_=cross(normal,abs(normal.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.)); t_=normalize(t_); vec3 b_=normalize(cross(normal,t_)); if(uFlip>.5) b_=-b_; float l_=length(nx); if(l_>1.6) nx*=1.6/l_; normal=normalize(t_*nx.x+b_*nx.y+normal); }`);
     s.fragmentShader = f; }; m.customProgramCacheKey = () => (surf || 'plain') + JSON.stringify(m.defines || {}); return m; }
 const SURFPARS = `varying vec3 vT; varying vec4 vI; varying vec2 vU; uniform sampler2D tC,tN,uC,uN; uniform vec3 uTint; uniform vec4 uK,uS; uniform float uPud,uFlip,uGrain;
 #ifdef VTINT
-varying vec3 vTn;
+varying vec3 vTn; varying float vGl;
 #define TINT vTn
+#define GLOW vGl
 #else
 #define TINT uTint
+uniform float uGlow;
+#define GLOW uGlow
 #endif
 #define NZ(p) texture2D(tNoise,p)
 vec2 relief(float H){ vec2 dx=dFdx(vU),dy=dFdy(vU); float det=dx.x*dy.y-dx.y*dy.x; det=abs(det)<1e-12?1e-12:det; return -vec2(dFdx(H)*dy.y-dFdy(H)*dx.y,dFdy(H)*dx.x-dFdx(H)*dy.x)/det; }`;
@@ -112,7 +121,7 @@ float big=NZ(q*.046).r,mid=NZ(q*.17).g,fin=NZ(q*.8).b,spk=NZ(q*2.1).a;
 diffuseColor.rgb=col;`;
 const mats = {}; const V = a => new T.Vector3(...(a || [1, 1, 1]));
 export const THREAD = typeof document === 'undefined';
-export function surface(kind, surf, st = {}, o = {}) { const key = [kind, surf, o.name || '', JSON.stringify(o.tint || '')].join('|'); if (mats[key]) return mats[key]; if (THREAD) return mats[key] = kind === 'solid' ? { uuid: 'solid|' + surf, args: [kind, surf, {}, { name: 'v', v: 1 }], tint: o.tint || [1, 1, 1], userData: { kind, surf } } : { uuid: key, args: [kind, surf, st, o], userData: { kind, surf } }; const d = { ['K_' + kind.toUpperCase()]: '' }; if (o.v) d.VTINT = ''; if (kind === 'wall' && st.paper) d.K_PAPER = ''; if (st.grout && kind === 'wall') d.K_GROUT = ''; const under = st.under || 'decay';
+export function surface(kind, surf, st = {}, o = {}) { const key = [kind, surf, o.name || '', JSON.stringify(o.tint || ''), o.glow || ''].join('|'); if (mats[key]) return mats[key]; if (THREAD) return mats[key] = kind === 'solid' ? { uuid: 'solid|' + surf, args: [kind, surf, {}, { name: 'v', v: 1 }], tint: o.tint || [1, 1, 1], glow: o.glow || 0, userData: { kind, surf } } : { uuid: key, args: [kind, surf, st, o], userData: { kind, surf } }; const d = { ['K_' + kind.toUpperCase()]: '' }; if (o.v) d.VTINT = ''; if (kind === 'wall' && st.paper) d.K_PAPER = ''; if (st.grout && kind === 'wall') d.K_GROUT = ''; const under = st.under || 'decay';
   const m = new T.MeshStandardMaterial({ side: kind === 'flap' ? T.DoubleSide : T.FrontSide, metalness: o.metal || 0 }); m.defines = { ...m.defines, ...d }; if (['patch', 'gouge', 'mark'].includes(kind)) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; }
-  m.userData.u = { tC: { value: tex(surf + '_c', true) }, tN: { value: tex(surf + '_n') }, uC: { value: tex(under + '_c', true) }, uN: { value: tex(under + '_n') }, uTint: { value: V(o.tint) }, uK: { value: new T.Vector4(st.peel || 0, st.stain || .001, st.mould || 0, st.wet || 0) }, uS: { value: new T.Vector4(1 / (SURF[surf] || [1])[0], 1 / SURF[under][0], 0, 0) }, uPud: { value: st.puddle || 0 }, uFlip: { value: 0 }, uGrain: { value: surf === 'darkwood' ? -.05 : 0 } }; m.userData.kind = kind; m.userData.surf = surf; return mats[key] = lit(m, 'surf'); }
+  m.userData.u = { tC: { value: tex(surf + '_c', true) }, tN: { value: tex(surf + '_n') }, uC: { value: tex(under + '_c', true) }, uN: { value: tex(under + '_n') }, uTint: { value: V(o.tint) }, uK: { value: new T.Vector4(st.peel || 0, st.stain || .001, st.mould || 0, st.wet || 0) }, uS: { value: new T.Vector4(1 / (SURF[surf] || [1])[0], 1 / SURF[under][0], 0, 0) }, uPud: { value: st.puddle || 0 }, uFlip: { value: 0 }, uGlow: { value: o.glow || 0 }, uGrain: { value: surf === 'darkwood' ? -.05 : 0 } }; m.userData.kind = kind; m.userData.surf = surf; m.userData.args = [kind, surf, st, o]; return mats[key] = lit(m, 'surf'); }
 export function setup(P, maxAniso) { aniso = Math.min(8, maxAniso); G.tNoise.value = noiseTexture(); G.tMould.value = tex('mould_c'); if (!P) return; const F = P.field(.08), t = new T.DataTexture(F.D, F.W, F.H, T.RedFormat, T.UnsignedByteType); t.unpackAlignment = 1; t.magFilter = t.minFilter = T.LinearFilter; t.needsUpdate = true; G.tField.value = t; G.uF.value.set(F.ox, F.oz, 1 / F.w, 1 / F.h); }

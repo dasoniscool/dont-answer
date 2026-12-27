@@ -1,0 +1,22 @@
+{
+  "name": "dont-answer",
+  "productName": "Don't Answer",
+  "version": "1.0.0",
+  "description": "Co-op horror you play with your ears",
+  "author": "dasoniscool",
+  "main": "main.js",
+  "build": {
+    "appId": "io.github.dasoniscool.dontanswer",
+    "productName": "Dont Answer",
+    "electronVersion": "36.9.5",
+    "asar": true,
+    "compression": "normal",
+    "npmRebuild": false,
+    "electronLanguages": ["en-US"],
+    "directories": { "output": "../dist/desktop", "buildResources": "." },
+    "files": ["main.js", "preload.js", "package.json", { "from": "../dist/web", "to": "web" }],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }], "icon": "icon.ico" },
+    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "shortcutName": "Don't Answer", "artifactName": "Dont-Answer-Setup.${ext}" },
+    "portable": { "artifactName": "Dont-Answer.${ext}" }
+  }
+}
