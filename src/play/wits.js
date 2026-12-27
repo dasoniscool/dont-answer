@@ -6,18 +6,18 @@ const FEEL = [36, 75], STING = [.15, .22], COOLS = 200;
 // what being tracked does to his taste: less wandering about, more of you
 const TASTE = { roam: -.55, linger: -.8, corner: -.5, heap: -.3, dark: .2, shadow: .9, close: .7, above: .5, statue: .5, ambush: .6, peek: .3, stare: .3, advance: .3, cross: .3, orbit: .7, guard: -.3, crumbs: -.2, vigil: .2 };
 // longer thoughts. Each step has to make sense at the moment he gets to it; if it no longer does, he drops the whole idea
-const seesHim = b => b.sees || b.players().find(p => !p.out && !p.hidden && p.clear && b.d(p) < 16), ready = b => b.rest <= 0 && b.met && b.t - b.met > 18, body = b => !b.ghost;
+const seesHim = b => b.sees || b.players().find(p => !p.out && !p.hidden && p.clear && b.d(p) < 16), ready = b => b.ready >= 1 && b.rest <= 0 && b.met && b.t - b.met > 18, body = b => !b.ghost;
 const CAMPS = {
   // show himself on one side, be waiting on the other
-  pincer: [(b, c) => c.d < 26 && b.met ? 1 + .25 * b.mem.esc.run : 0, ['stare', 'herd', 'ambush', 'shadow']],
+  pincer: [(b, c) => c.d < 26 && b.met ? 1 + .25 * b.mem.esc.run : 0, ['lurk', 'herd', 'lurk', 'shadow']],
   // small sounds from every side, then right behind you
   nerves: [(b, c) => c.d < 24 && b.met ? 1.1 : 0, ['knock', 'vigil', 'nails', 'peek', 'close']],
   // goes away, really goes away, and comes back when you have stopped listening
   gone: [(b, c) => c.d < 26 && b.met ? .8 + .1 * b.mem.esc.hide : 0, [['fake', body], 'absent', 'cutoff', 'above']],
   // the lights out first, then the way out
-  denial: [(b, c) => c.d < 34 ? .8 : 0, ['dark', 'guard', 'vigil', 'advance']],
+  denial: [(b, c) => c.d < 34 ? .8 : 0, ['dark', 'guard', 'lurk', 'vigil']],
   // the one who has fallen behind
-  straggler: [(b, c) => b.folk().length > 1 && c.g && !b.folk().find(f => f.id === c.g.id)?.n ? 2.2 : 0, ['shadow', 'between', 'call', 'advance']],
+  straggler: [(b, c) => b.folk().length > 1 && c.g && !b.folk().find(f => f.id === c.g.id)?.n ? 2.2 : 0, ['shadow', 'between', 'call', 'lurk']],
   // whoever keeps asking where he is gets an answer
   answer: [(b, c) => b.wary > .3 && b.hunted_() ? 1 + 4 * b.wary : 0, ['edge', 'cutoff', 'orbit', ['bluff', b => ready(b) && seesHim(b), b => [seesHim(b)]], 'shadow']],
   patient: [(b, c) => c.d < 40 && b.met ? .6 + .2 * b.mem.esc.corner : 0, ['cutoff', 'vigil', 'overtop', 'close']],
@@ -56,5 +56,5 @@ export const wits = {
     // it is not going to work: he stands there for a moment, and then it is something else
     const done = C.i >= S.length && miss < 2; this.learned('~' + C.n, done && C.k > 1); this.camp = null; this.campT = this.t + rnd(15, 45); return !done && C.k && !this.ghost ? ['mull'] : null; },
   // ── all the time
-  think(dt) { this.wary *= Math.exp(-dt / COOLS); this.mem.wary = this.wary; this.rest = Math.max(0, this.rest - dt * .35 * this.wary); if (this.felt && this.t - this.felt.t > 1.5) this.felt.fresh = 0; if (this.ghost || (this.lt_ = (this.lt_ || 0) - dt) > 0) return; this.lt_ = .7; const h = this.m.hp; for (const f of this.glows?.() || []) if (!this.lights.has(f.id)) { const d = this.d(f.p); if (d < 4 || d < 18 && this.los(h.x, h.y, h.z, f.p.x, f.p.y + .12, f.p.z)) this.lights.set(f.id, this.t); } },
+  think(dt) { this.simmer(dt); this.wary *= Math.exp(-dt / COOLS); this.mem.wary = this.wary; this.rest = Math.max(0, this.rest - dt * .35 * this.wary); if (this.felt && this.t - this.felt.t > 1.5) this.felt.fresh = 0; if (this.ghost || (this.lt_ = (this.lt_ || 0) - dt) > 0) return; this.lt_ = .7; const h = this.m.hp; for (const f of this.glows?.() || []) if (!this.lights.has(f.id)) { const d = this.d(f.p); if (d < 4 || d < 18 && this.los(h.x, h.y, h.z, f.p.x, f.p.y + .12, f.p.z)) this.lights.set(f.id, this.t); } },
 };

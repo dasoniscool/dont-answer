@@ -1,6 +1,8 @@
 [
- "Pick a map: Normal never ends, Huge is one floor of 100 by 100 rooms with a way out in it",
- "About 45 new kinds of rooms: a train station, a car park, a library, a funfair, a jail and more",
- "Over 60 new things in them, some to hide in",
- "The game now tells you when there is a new version and can fetch it for you"
+ "Fixed: the game could freeze for good on the Huge map",
+ "Friends sound loud up close and fade with distance. Fixed: one player could hear everybody from anywhere",
+ "You can hear where a sound is all around you now: in front, behind, above and below",
+ "Stolen voices are heard far more often. A friend's voice may not be your friend",
+ "The monster stalks you now, and attacks less. Look at it, and it dashes, slides or snatches its head out of sight",
+ "The Huge map is a new building every time, nothing sticks into walls, and the game runs smoother"
 ]

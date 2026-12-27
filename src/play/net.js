@@ -1,6 +1,6 @@
 // Online play without a game server: browsers connect straight to each other (WebRTC). Two free public message brokers only
 // pass the introductions along; those are encrypted with a key made from the room code.
-const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'], ROOT = 'dont-answer/v3/', ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'], ROOT = 'dont-answer/v4/', ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
 const LOCAL = typeof location !== 'undefined' && /[?&]local/.test(location.search); export const MAX = 8, LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ', CODE = /^[A-HJKMNP-Z]{5}$/;
 // for playing in several windows of one computer (?local): no internet, no broker
 class Near { constructor(on, up) { this.up = true; this.subs = new Set(); this.c = new BroadcastChannel('dont-answer'); this.c.onmessage = e => { if (this.subs.has(e.data[0])) on(e.data[0], e.data[1]); }; setTimeout(up, 0); } sub(t) { this.subs.add(t); } unsub(t) { this.subs.delete(t); } pub(t, d) { this.c.postMessage([t, new Uint8Array(d)]); } close() { this.c.close(); } }
