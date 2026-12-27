@@ -1,5 +1,5 @@
 // Your own body: feet, clothes, breath and heart. What he hears of you is what you hear of yourself.
-const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), dB = x => 20 * Math.log10(Math.max(1e-3, x)), SURF = { yellow: 'carpet', parlour: 'carpet', hotel: 'carpet', green: 'carpet', concrete: 'concrete', brick: 'concrete', inside: 'concrete', lift: 'wood', tile: 'tile', door: 'wood', doordark: 'wood' };
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), dB = x => 20 * Math.log10(Math.max(1e-3, x)), SURF = { yellow: 'carpet', parlour: 'carpet', hotel: 'carpet', green: 'carpet', concrete: 'concrete', brick: 'concrete', inside: 'concrete', lift: 'wood', train: 'concrete', cabin: 'wood', tile: 'tile', door: 'wood', doordark: 'wood' };
 export class Me {
   constructor(E, pl, P, him) { this.E = E; this.pl = pl; this.P = P; this.him = him; this.fear = .12; this.tired = 0; this.ph = null; this.side = 1; this.beat = 0; this.hold = 0; this.yaw = pl.yaw; this.turn = 0; this.lc = 0; this.quiet = 0; this.air = null; him.onScream = k => { this.fear = Math.max(this.fear, .35 + .75 * k); if (k > .4) { this.gaspAt = E.t + .16; this.hold = 0; this.pl.held = false; this.rest = E.t + 3.4; } }; }
   own(n, db = 0, o = {}) { this.onNoise?.(n, db); return this.E.play(n, { own: 1, db, ...o }); }

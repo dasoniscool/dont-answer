@@ -10,7 +10,7 @@ export class Team {
   role() { const H = this.g.H; H.m = this.g.host ? H.real : this.g.shade.m; this.g.snd.role(); }
   index() { return [this.g.id, ...this.g.others.keys()].sort().indexOf(this.g.id); }
   who() { return [this.g.id, ...this.g.others.keys()].sort(); }
-  state() { const g = this.g; return { who: this.who(), told: g.told, seed: g.seed, len: g.len, k: g.k, st: { ...g.st, phase: 'play' }, replay: g.replay || 0, up: g.st.phase === 'play' && g.time - g.t0 > 25 }; }
+  state() { const g = this.g; return { who: this.who(), told: g.told, seed: g.seed, len: g.len, k: g.k, big: g.big, ...(g.big && g.st.phase === 'play' && g.time - g.t0 > 25 ? { at: { x: g.pl.p.x, z: g.pl.p.z, yaw: g.pl.yaw } } : {}), st: { ...g.st, phase: 'play' }, replay: g.replay || 0, up: g.st.phase === 'play' && g.time - g.t0 > 25 }; }
   // the host left: whoever is first in line takes him over, where he stood
   heir() { const g = this.g, first = [g.id, ...this.net.ready()].sort()[0]; this.net.setHost(first); if (first !== g.id) return; const at = { x: g.H.m.cm.x, z: g.H.m.cm.z }, had = !g.H.gone; g.host = true; this.role(); if (g.st.phase === 'play') { g.spread = null; g.wake(); g.mind.awayT = g.mind.deafT = 0; if (had && hyp(at.x - g.pl.p.x, at.z - g.pl.p.z) > 12) g.mind.pos = { ...at }; g.ringAt = g.time + 8; } }
   all(e, d) { this.net?.all('e', [e, d]); } noise(a) { this.net?.to(this.net.hostId, 'q', ['n', a]); }

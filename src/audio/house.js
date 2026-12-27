@@ -1,5 +1,5 @@
 // The building. Hums, air and water are always somewhere; everything else is rare, far off, and out of sight. Now and then it all stops.
-const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), R = (a, b) => a + Math.random() * (b - a), AIR = { yellow: [['air.dry', 0], ['air.vent', -5]], parlour: [['air.dry', -2]], hotel: [['air.hotel', 1]], green: [['air.green', 1]], concrete: [['air.cellar', 1]], brick: [['air.cellar', 1], ['air.wind', 2]], tile: [['air.dry', -1], ['air.vent', -3]], inside: [['air.dry', -4]], lift: [['air.dry', -6]] };
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), R = (a, b) => a + Math.random() * (b - a), AIR = { yellow: [['air.dry', 0], ['air.vent', -5]], parlour: [['air.dry', -2]], hotel: [['air.hotel', 1]], green: [['air.green', 1]], concrete: [['air.cellar', 1]], brick: [['air.cellar', 1], ['air.wind', 2]], tile: [['air.dry', -1], ['air.vent', -3]], inside: [['air.dry', -4]], lift: [['air.dry', -6]], cabin: [['air.dry', -5]], train: [['air.dry', -1], ['air.vent', -3]] };
 export { EVENTS };
 const DRIPS = [[8.4, 29.2, 0], [4.6, 25.6, 0], [14.6, 30.4, 1], [17.2, 31.0, 1], [16.6, 28.9, 1], [11.2, 25.2, 0], [-2.4, 28.3, 0], [4.1, 23.0, 0], [1.7, 21.1, 0], [19.4, -1.6, 0], [18.2, 25.6, 0]];
 // what can happen, how often, how far off, and where it belongs

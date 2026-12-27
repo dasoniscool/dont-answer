@@ -21,6 +21,8 @@ export const STYLE = {
   tile: { wall: 'tile', wallTint: [.66, .70, .62], floor: 'tile', floorTint: [.36, .38, .33], ceil: 'plaster', ceilTint: [.45, .46, .4], stain: .6, mould: .62, wet: .35, puddle: .36, grout: true },
   inside: { wall: 'decay', wallTint: [.62, .56, .46], floor: 'slab', floorTint: [.33, .29, .23], ceil: 'stud', ceilTint: [.4, .36, .3], stain: .4, mould: .4 },
   lift: { wall: 'metal', wallTint: [.95, .92, .78], floor: 'felt', floorTint: [1.3, 1.1, .8], ceil: 'metal', ceilTint: [.8, .78, .66], stain: .5, mould: .16 },
+  train: { wall: 'metal', wallTint: [.26, .40, .46], floor: 'slab', floorTint: [.40, .38, .33], ceil: 'plaster', ceilTint: [.45, .46, .4], stain: .34, mould: .2 },
+  cabin: { wall: 'metal', wallTint: [.98, .90, .62], floor: 'felt', floorTint: [1.1, .9, .7], ceil: 'metal', ceilTint: [.9, .86, .7], stain: .42, mould: .18 },
   doordark: { wall: 'darkwood', wallTint: [2.6, 1.75, 1.15], floor: 'darkwood', floorTint: [2.6, 2.1, 1.6], ceil: 'darkwood', ceilTint: [2.2, 1.5, 1.0], stain: .1, mould: .1 },
   door: { wall: 'trim', wallTint: [.86, .80, .66], floor: 'darkwood', floorTint: [2.6, 2.1, 1.6], ceil: 'trim', ceilTint: [.8, .74, .62], stain: .1, mould: .1 },
 };

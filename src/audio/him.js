@@ -1,5 +1,5 @@
 // What he sounds like. Nothing here is on a timer: every sound comes from something his body is doing at that moment.
-const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), dB = x => 20 * Math.log10(Math.max(1e-3, x)), R = (a, b) => a + Math.random() * (b - a), HARD = { concrete: 1, brick: 1, tile: 1, inside: 1, lift: 1, door: 1, doordark: 1 };
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), dB = x => 20 * Math.log10(Math.max(1e-3, x)), R = (a, b) => a + Math.random() * (b - a), HARD = { train: 1, cabin: 1, concrete: 1, brick: 1, tile: 1, inside: 1, lift: 1, door: 1, doordark: 1 };
 const JOINTS = [['uarmL', 'foreL', 'metaL'], ['uarmR', 'foreR', 'metaR'], ['foreL', 'metaL', 'handL'], ['foreR', 'metaR', 'handR'], ['thighL', 'shinL', 'footL'], ['thighR', 'shinR', 'footR'], ['chest', 'neck3', 'neck7']];
 export class Him {
   constructor(E, m, P) { this.E = E; this.m = m; this.P = P; this.mouth = { x: 0, y: 1.8, z: 0 }; this.body = { x: 0, y: 1, z: 0 }; this.reset(); }

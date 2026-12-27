@@ -3,7 +3,7 @@
 import { anchors } from '../world/anchors.js'; import { flood } from './flood.js';
 const RES = .2, DX = [1, 1, 0, -1, -1, -1, 0, 1], DZ = [0, 1, 1, 1, 0, -1, -1, -1], HARD = { concrete: 1, brick: 1, tile: .75 }, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 // which real room each kind of place borrows its echo from, how strong it is, and what it does to a footstep
-export const ROOM = { yellow: ['room', -15], parlour: ['dry', -18], hotel: ['corridor', -16], green: ['dry', -17], concrete: ['cellar', -7], brick: ['tunnel', -5], tile: ['tile', -9], lift: ['wall', -9], inside: ['wall', -10], door: null, doordark: null };
+export const ROOM = { yellow: ['room', -15], parlour: ['dry', -18], hotel: ['corridor', -16], green: ['dry', -17], concrete: ['cellar', -7], brick: ['tunnel', -5], tile: ['tile', -9], lift: ['wall', -9], train: ['tile', -9], cabin: ['wall', -10], inside: ['wall', -10], door: null, doordark: null };
 export class Acoustics {
   constructor(P, D) { this.P = P; if (P.endless) return; this.D = D; this.S = P.spaces; this.box = P.box; const b = P.box, W = this.W = Math.ceil((b.x1 - b.x0) / RES), H = this.H = Math.ceil((b.z1 - b.z0) / RES), n = W * H; this.sp = new Int16Array(n).fill(-1); this.next = new Uint8Array(n); this.dist = new Float32Array(n); this.from = new Int32Array(n); this.pen = new Float32Array(P.spaces.length); this.loss = new Float32Array(P.spaces.length); this.doorOf = {}; for (const d of D) this.doorOf[d.space.id] = d;
     for (const o of anchors(P).openings) { const l = Math.max(0, -9 * Math.log10(o.wide * o.high / 1.5)); this.loss[o.space] = l; this.pen[o.space] = l * .35; }
