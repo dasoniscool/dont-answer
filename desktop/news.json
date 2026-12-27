@@ -1,8 +1,6 @@
 [
- "Fixed: the game could freeze for good on the Huge map",
- "Friends sound loud up close and fade with distance. Fixed: one player could hear everybody from anywhere",
- "You can hear where a sound is all around you now: in front, behind, above and below",
- "Stolen voices are heard far more often. A friend's voice may not be your friend",
- "The monster stalks you now, and attacks less. Look at it, and it dashes, slides or snatches its head out of sight",
- "The Huge map is a new building every time, nothing sticks into walls, and the game runs smoother"
+ "The monster stalks far more, and faster. It likes to stand right behind you, or wait behind something up ahead",
+ "It moves between players now, instead of staying with one of you",
+ "When you hide, it looks around for a little while and then really leaves",
+ "Stand still for too long, and you may not feel alone"
 ]
